@@ -1,0 +1,115 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model ContactLead {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  phone         String?  @default("")
+  projectType   String   @default("")
+  location      String?  @default("")
+  budgetRange   String?  @default("")
+  message       String
+  gdprConsent   Boolean  @default(false)
+  status        String   @default("new")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id           String         @id @default(cuid())
+  slug         String         @unique
+  number       String         @default("")
+  titleEs      String         @default("")
+  titleEn      String         @default("")
+  subtitleEs   String         @default("")
+  subtitleEn   String         @default("")
+  locationEs   String         @default("")
+  locationEn   String         @default("")
+  year         String         @default("")
+  statusEs     String         @default("")
+  statusEn     String         @default("")
+  categoryEs   String         @default("")
+  categoryEn   String         @default("")
+  categorySlug String         @default("obra-nueva")
+  descriptionEs String        @default("") @db.Text
+  descriptionEn String        @default("") @db.Text
+  featured     Boolean        @default(false)
+  published    Boolean        @default(true)
+  order        Int            @default(0)
+  images       ProjectImage[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([order])
+  @@index([published])
+}
+
+model ProjectImage {
+  id                String   @id @default(cuid())
+  projectId         String
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  cloud_storage_path String  @default("")
+  url               String   @default("")
+  altEs             String   @default("")
+  altEn             String   @default("")
+  isMain            Boolean  @default(false)
+  isPublic          Boolean  @default(true)
+  order             Int      @default(0)
+  createdAt         DateTime @default(now())
+
+  @@index([projectId])
+  @@index([order])
+}
+
+model Article {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  titleEs           String   @default("")
+  titleEn           String   @default("")
+  excerptEs         String   @default("") @db.Text
+  excerptEn         String   @default("") @db.Text
+  categoryEs        String   @default("")
+  categoryEn        String   @default("")
+  date              String   @default("")
+  coverImagePath    String   @default("")
+  coverImageUrl     String   @default("")
+  contentEs         String   @default("") @db.Text
+  contentEn         String   @default("") @db.Text
+  published         Boolean  @default(true)
+  order             Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([order])
+  @@index([published])
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  label     String   @default("")
+  group     String   @default("general")
+  value     String   @default("") @db.Text
+  updatedAt DateTime @updatedAt
+}
